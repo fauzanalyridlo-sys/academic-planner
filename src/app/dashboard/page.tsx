@@ -56,6 +56,16 @@ const milestones = await prisma.tAMilestone.findMany({
   ],
 });
 
+const [totalChecklistItems, completedChecklistItems] = await Promise.all([
+  prisma.checklistItem.count({ where: { userId } }),
+  prisma.checklistItem.count({ where: { userId, isCompleted: true } }),
+]);
+
+const checklistProgress =
+  totalChecklistItems === 0
+    ? 0
+    : Math.round((completedChecklistItems / totalChecklistItems) * 100);
+
 const totalMilestones = milestones.length;
 
 const completedMilestones = milestones.filter(
@@ -354,7 +364,10 @@ const upcomingTasks = tasks
               </div>
             </article>
 
-            <article className="border-[3px] border-black bg-[#B8F56A] p-6 shadow-[5px_5px_0px_#000]">
+            <Link
+              href="/dashboard/ta-progress"
+              className="block border-[3px] border-black bg-[#B8F56A] p-6 text-black shadow-[5px_5px_0px_#000] transition hover:translate-x-1 hover:translate-y-1 hover:shadow-[2px_2px_0px_#000]"
+            >
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-xs font-black uppercase tracking-widest">
@@ -365,15 +378,43 @@ const upcomingTasks = tasks
                     Academic checklist.
                   </h3>
 
-                  <p className="mt-3 max-w-sm text-sm leading-relaxed">
-                    Pantau sertifikasi, persyaratan TA, dan berkas yang perlu
-                    kamu siapkan.
+                  <div className="mt-4">
+                    <div className="flex items-center justify-between gap-3 text-sm font-bold">
+                      <span>{completedChecklistItems}/{totalChecklistItems} tugas selesai</span>
+                      <span>{checklistProgress}%</span>
+                    </div>
+
+                    <div
+                      className="mt-2 h-3 overflow-hidden border-2 border-black bg-white"
+                      role="progressbar"
+                      aria-label="Academic checklist progress"
+                      aria-valuenow={checklistProgress}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <div
+                        className="h-full bg-[#7651E8] transition-all"
+                        style={{ width: `${checklistProgress}%` }}
+                      />
+                    </div>
+
+                    <p className="mt-2 text-xs font-medium">
+                      {totalChecklistItems === 0
+                        ? "Belum ada checklist. Mulai susun persiapanmu!"
+                        : checklistProgress === 100
+                          ? "Semua checklist berhasil diselesaikan!"
+                          : "Terus lanjutkan progres persiapanmu."}
+                    </p>
+                  </div>
+
+                  <p className="mt-5 text-sm font-black">
+                    Buka checklist →
                   </p>
                 </div>
 
                 <FileText size={30} strokeWidth={2.5} />
               </div>
-            </article>
+            </Link>
             </section>
 
           <footer className="mt-10 border-t-2 border-black pt-5 text-xs font-bold text-gray-500">
