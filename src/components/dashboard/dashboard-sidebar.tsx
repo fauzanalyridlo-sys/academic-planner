@@ -18,7 +18,7 @@ const navigation = [
   { label: "Tasks", href: "/dashboard/tasks", icon: CheckSquare },
   { label: "Calendar", href: "/dashboard/calendar", icon: CalendarDays },
   { label: "Notes", href: "/dashboard/notes", icon: NotebookPen },
-  { label: "Documents", href: "#", icon: FileText },
+  { label: "Documents", href: "/dashboard/documents", icon: FileText },
   {
     label: "TA Progress",
     href: "/dashboard/ta-progress",

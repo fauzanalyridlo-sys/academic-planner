@@ -1,12 +1,22 @@
-import { NextResponse } from "next/server";
+
+import { NextRequest, NextResponse } from "next/server";
 
 import { auth } from "@/auth";
 import { validateIdleSession } from "@/lib/session";
 import { createStorageToken } from "@/lib/storage-auth";
 
-
-export async function POST() {
+export async function POST(request: NextRequest) {
   try {
+    const origin = request.headers.get("origin");
+    const expectedOrigin = new URL(request.url).origin;
+
+    if (!origin || origin !== expectedOrigin) {
+      return NextResponse.json(
+        { success: false, message: "Origin tidak diizinkan." },
+        { status: 403 },
+      );
+    }
+
     const isSessionValid = await validateIdleSession();
 
     if (!isSessionValid) {
