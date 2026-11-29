@@ -9,7 +9,6 @@ import {
   Circle,
   Clock3,
   Plus,
-  Trash2,
   Target,
 } from "lucide-react";
 
@@ -18,6 +17,7 @@ import { prisma } from "@/lib/prisma";
 import { validateIdleSession } from "@/lib/session";
 import { createMilestone } from "./actions";
 import DeleteMilestoneButton from "@/components/delete-milestone-button";
+import ChecklistSection from "./checklist/checklist-section";
 
 const statusLabels = {
   NOT_STARTED: "Belum dimulai",
@@ -59,6 +59,11 @@ export default async function TAProgressPage() {
   const milestones = await prisma.tAMilestone.findMany({
     where: { userId },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+  });
+
+  const checklistItems = await prisma.checklistItem.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
   });
 
   const total = milestones.length;
@@ -285,6 +290,10 @@ export default async function TAProgressPage() {
             </div>
           )}
         </section>
+
+        <div className="mt-8">
+          <ChecklistSection items={checklistItems} />
+        </div>
       </div>
     </main>
   );
