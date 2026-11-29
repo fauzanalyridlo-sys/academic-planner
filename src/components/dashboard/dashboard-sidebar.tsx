@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -11,6 +12,8 @@ import {
   LogOut,
   NotebookPen,
   Settings,
+  Menu,
+  X,
 } from "lucide-react";
 
 const navigation = [
@@ -26,77 +29,145 @@ const navigation = [
   },
 ];
 
+const mobileNavigation = [
+  navigation[0],
+  navigation[1],
+  navigation[2],
+  navigation[4],
+];
+
+const moreNavigation = [navigation[3], navigation[5]];
+
 export default function DashboardSidebar() {
   const pathname = usePathname();
+  const [isMoreOpen, setIsMoreOpen] = useState(false);
+
+  const isActive = (href: string) =>
+    href === "/dashboard"
+      ? pathname === href
+      : pathname === href || pathname.startsWith(`${href}/`);
+
+  const renderLink = (
+    item: (typeof navigation)[number],
+    mobile = false,
+  ) => {
+    const Icon = item.icon;
+    const active = isActive(item.href);
+
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={active ? "page" : undefined}
+        onClick={() => setIsMoreOpen(false)}
+        className={
+          mobile
+            ? `flex min-w-0 flex-1 flex-col items-center justify-center gap-1 border-2 px-1 py-2 text-[10px] font-bold transition-colors ${
+                active
+                  ? "border-black bg-[#FFE14D] shadow-[2px_2px_0px_#000]"
+                  : "border-transparent"
+              }`
+            : `flex items-center gap-3 border-2 px-4 py-3 text-sm font-bold transition-all ${
+                active
+                  ? "translate-x-1 border-black bg-[#FFE14D] shadow-[3px_3px_0px_#000]"
+                  : "border-transparent hover:border-black hover:bg-[#83D8FF]"
+              }`
+        }
+      >
+        <Icon size={mobile ? 20 : 18} strokeWidth={2.5} />
+        <span className={mobile ? "truncate" : ""}>{item.label}</span>
+      </Link>
+    );
+  };
 
   return (
-    <aside className="hidden w-64 shrink-0 border-r-[3px] border-black bg-white p-6 md:flex md:flex-col">
-      <div className="mb-10">
-        <div className="mb-3 inline-flex border-2 border-black bg-[#FFE14D] p-2">
-          <GraduationCap size={26} strokeWidth={2.5} />
+    <>
+      {/* Desktop Sidebar */}
+      <aside className="hidden w-64 shrink-0 border-r-[3px] border-black bg-white p-6 md:flex md:flex-col">
+        <div className="mb-10">
+          <div className="mb-3 inline-flex border-2 border-black bg-[#FFE14D] p-2">
+            <GraduationCap size={26} strokeWidth={2.5} />
+          </div>
+
+          <h1 className="text-xl font-black tracking-tight">
+            ACADEMIC
+            <br />
+            COMMAND.
+          </h1>
+
+          <p className="mt-2 text-xs font-bold uppercase tracking-widest text-gray-500">
+            Your semester HQ
+          </p>
         </div>
 
-        <h1 className="text-xl font-black tracking-tight">
-          ACADEMIC
-          <br />
-          COMMAND.
-        </h1>
-
-        <p className="mt-2 text-xs font-bold uppercase tracking-widest text-gray-500">
-          Your semester HQ
+        <p className="mb-3 text-xs font-black uppercase tracking-widest text-gray-500">
+          Workspace
         </p>
-      </div>
 
-      <p className="mb-3 text-xs font-black uppercase tracking-widest text-gray-500">
-        Workspace
-      </p>
+        <nav className="space-y-2">
+          {navigation.map((item) => renderLink(item))}
+        </nav>
 
-      <nav className="space-y-2">
-        {navigation.map((item) => {
-          const Icon = item.icon;
+        <div className="mt-auto space-y-2 pt-8">
+          <div className="flex items-center gap-3 border-2 border-transparent px-4 py-3 text-sm font-bold">
+            <Settings size={18} />
+            <span>Settings</span>
+          </div>
 
-          const isActive =
-            item.href === "/dashboard"
-              ? pathname === item.href
-              : item.href !== "#" &&
-                (pathname === item.href ||
-                  pathname.startsWith(`${item.href}/`));
-
-          const isNavigable = item.href !== "#";
-
-          return (
-            <Link
-              key={item.label}
-              href={item.href}
-              aria-current={isActive ? "page" : undefined}
-              aria-disabled={!isNavigable}
-              tabIndex={isNavigable ? undefined : -1}
-              className={`flex items-center gap-3 border-2 px-4 py-3 text-sm font-bold transition-all ${
-                isActive
-                  ? "translate-x-1 border-black bg-[#FFE14D] shadow-[3px_3px_0px_#000]"
-                  : isNavigable
-                    ? "border-transparent hover:border-black hover:bg-[#83D8FF]"
-                    : "cursor-default border-transparent"
-              }`}
-            >
-              <Icon size={18} strokeWidth={2.5} />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
-
-      <div className="mt-auto space-y-2 pt-8">
-        <div className="flex items-center gap-3 border-2 border-transparent px-4 py-3 text-sm font-bold">
-          <Settings size={18} />
-          <span>Settings</span>
+          <div className="flex items-center gap-3 border-2 border-transparent px-4 py-3 text-sm font-bold">
+            <LogOut size={18} />
+            <span>Sign out</span>
+          </div>
         </div>
+      </aside>
 
-        <div className="flex items-center gap-3 border-2 border-transparent px-4 py-3 text-sm font-bold">
-          <LogOut size={18} />
-          <span>Sign out</span>
-        </div>
+      {/* Mobile Bottom Navigation */}
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t-[3px] border-black bg-white px-2 pb-[env(safe-area-inset-bottom)] md:hidden">
+        {isMoreOpen && (
+          <div className="absolute bottom-full right-3 mb-3 w-52 border-2 border-black bg-white p-2 shadow-[5px_5px_0px_#000]">
+            <div className="mb-2 flex items-center justify-between px-2">
+              <span className="text-xs font-black uppercase tracking-wider">
+                More Pages
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsMoreOpen(false)}
+                aria-label="Close menu"
+                className="p-1"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <nav className="space-y-1">
+              {moreNavigation.map((item) => renderLink(item))}
+            </nav>
+          </div>
+        )}
+
+        <nav className="mx-auto flex min-h-16 max-w-lg items-stretch justify-around gap-1">
+          {mobileNavigation.map((item) => renderLink(item, true))}
+
+          <button
+            type="button"
+            onClick={() => setIsMoreOpen((current) => !current)}
+            aria-expanded={isMoreOpen}
+            aria-label="More navigation"
+            className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 border-2 px-1 py-2 text-[10px] font-bold ${
+              isMoreOpen || moreNavigation.some((item) => isActive(item.href))
+                ? "border-black bg-[#83D8FF] shadow-[2px_2px_0px_#000]"
+                : "border-transparent"
+            }`}
+          >
+            {isMoreOpen ? (
+              <X size={20} strokeWidth={2.5} />
+            ) : (
+              <Menu size={20} strokeWidth={2.5} />
+            )}
+            <span>More</span>
+          </button>
+        </nav>
       </div>
-    </aside>
+    </>
   );
 }
