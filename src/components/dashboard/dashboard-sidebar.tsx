@@ -62,7 +62,7 @@ export default function DashboardSidebar() {
         onClick={() => setIsMoreOpen(false)}
         className={
           mobile
-            ? `flex min-w-0 flex-1 flex-col items-center justify-center gap-1 border-2 px-1 py-2 text-[10px] font-bold transition-colors ${
+            ? `flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 py-2 text-[10px] font-bold transition-all active:scale-95 ${
                 active
                   ? "border-black bg-[#FFE14D] shadow-[2px_2px_0px_#000]"
                   : "border-transparent"
@@ -75,7 +75,13 @@ export default function DashboardSidebar() {
         }
       >
         <Icon size={mobile ? 20 : 18} strokeWidth={2.5} />
-        <span className={mobile ? "truncate" : ""}>{item.label}</span>
+        <span className={mobile ? "max-w-full truncate" : ""}>
+          {mobile && item.label === "Dashboard"
+            ? "Home"
+            : mobile && item.label === "Documents"
+              ? "Docs"
+              : item.label}
+        </span>
       </Link>
     );
   };
@@ -122,9 +128,9 @@ export default function DashboardSidebar() {
       </aside>
 
       {/* Mobile Bottom Navigation */}
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t-[3px] border-black bg-white px-2 pb-[env(safe-area-inset-bottom)] md:hidden">
+      <div className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-50 mx-auto max-w-lg rounded-2xl border-2 border-black bg-white p-1.5 shadow-[3px_4px_0px_#000] md:hidden">
         {isMoreOpen && (
-          <div className="absolute bottom-full right-3 mb-3 w-52 border-2 border-black bg-white p-2 shadow-[5px_5px_0px_#000]">
+          <div className="absolute bottom-full right-0 mb-4 w-52 rounded-2xl border-2 border-black bg-white p-3 shadow-[4px_4px_0px_#000]">
             <div className="mb-2 flex items-center justify-between px-2">
               <span className="text-xs font-black uppercase tracking-wider">
                 More Pages
@@ -145,7 +151,7 @@ export default function DashboardSidebar() {
           </div>
         )}
 
-        <nav className="mx-auto flex min-h-16 max-w-lg items-stretch justify-around gap-1">
+        <nav className="flex min-h-14 items-stretch justify-around gap-1">
           {mobileNavigation.map((item) => renderLink(item, true))}
 
           <button
@@ -153,7 +159,7 @@ export default function DashboardSidebar() {
             onClick={() => setIsMoreOpen((current) => !current)}
             aria-expanded={isMoreOpen}
             aria-label="More navigation"
-            className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 border-2 px-1 py-2 text-[10px] font-bold ${
+            className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl border-2 px-1 py-2 text-[10px] font-bold transition-all active:scale-95 ${
               isMoreOpen || moreNavigation.some((item) => isActive(item.href))
                 ? "border-black bg-[#83D8FF] shadow-[2px_2px_0px_#000]"
                 : "border-transparent"
