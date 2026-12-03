@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.academicplanner",
+      "sha256_cert_fingerprints": [
+        "54:A7:D8:5A:01:1D:35:19:75:E0:6D:A1:F5:1D:2E:A9:BF:49:E9:70:E5:F8:B4:BB:23:5B:B5:2F:31:91:60:BA"
+      ]
+    }
+  }
+]
