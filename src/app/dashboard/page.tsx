@@ -36,29 +36,32 @@ if (!userId) {
   redirect("/login");
 }
 
-const tasks = await prisma.task.findMany({
-  where: {
-    userId,
-  },
-  orderBy: [
-    { dueDate: "asc" },
-    { createdAt: "desc" },
-  ],
-});
-
-const milestones = await prisma.tAMilestone.findMany({
-  where: {
-    userId,
-  },
-  orderBy: [
-    { sortOrder: "asc" },
-    { createdAt: "asc" },
-  ],
-});
-
-const [totalChecklistItems, completedChecklistItems] = await Promise.all([
-  prisma.checklistItem.count({ where: { userId } }),
-  prisma.checklistItem.count({ where: { userId, isCompleted: true } }),
+const [
+  tasks,
+  milestones,
+  totalChecklistItems,
+  completedChecklistItems,
+] = await Promise.all([
+  prisma.task.findMany({
+    where: { userId },
+    orderBy: [
+      { dueDate: "asc" },
+      { createdAt: "desc" },
+    ],
+  }),
+  prisma.tAMilestone.findMany({
+    where: { userId },
+    orderBy: [
+      { sortOrder: "asc" },
+      { createdAt: "asc" },
+    ],
+  }),
+  prisma.checklistItem.count({
+    where: { userId },
+  }),
+  prisma.checklistItem.count({
+    where: { userId, isCompleted: true },
+  }),
 ]);
 
 const checklistProgress =
