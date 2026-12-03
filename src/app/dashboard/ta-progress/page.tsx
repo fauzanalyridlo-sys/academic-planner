@@ -56,15 +56,16 @@ export default async function TAProgressPage() {
     redirect("/login");
   }
 
-  const milestones = await prisma.tAMilestone.findMany({
-    where: { userId },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-  });
-
-  const checklistItems = await prisma.checklistItem.findMany({
-    where: { userId },
-    orderBy: { createdAt: "desc" },
-  });
+  const [milestones, checklistItems] = await Promise.all([
+    prisma.tAMilestone.findMany({
+      where: { userId },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    }),
+    prisma.checklistItem.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
 
   const total = milestones.length;
   const completed = milestones.filter(
