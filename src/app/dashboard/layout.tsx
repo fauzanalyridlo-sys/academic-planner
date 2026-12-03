@@ -14,7 +14,7 @@ export default function DashboardLayout({
         <div className="mx-auto flex min-h-screen max-w-[1600px]">
           <DashboardSidebar />
 
-          <div className="min-w-0 flex-1 pb-24 md:pb-0">{children}</div>
+          <div className="min-w-0 flex-1 pb-[calc(112px+env(safe-area-inset-bottom))] md:pb-0">{children}</div>
         </div>
       </div>
     </>

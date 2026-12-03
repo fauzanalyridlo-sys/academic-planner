@@ -130,8 +130,258 @@ const upcomingTasks = tasks
   .filter((task) => task.status !== "DONE")
   .slice(0, 3);
 
+  const taskProgress =
+    totalTasks === 0
+      ? 0
+      : Math.round((completedTasks / totalTasks) * 100);
+
   return (
-    <main className="min-h-screen p-5 sm:p-8 lg:p-10">
+    <>
+      {/* Mobile Bento Dashboard */}
+      <main className="min-h-screen space-y-4 bg-[#FFF9EB] p-4 text-black md:hidden">
+
+        {/* Header */}
+        <header className="flex items-center justify-between gap-3 py-2">
+          <div className="min-w-0">
+            <p className="text-xs font-black uppercase tracking-widest text-neutral-500">
+              Your academic space
+            </p>
+            <h1 className="mt-1 text-3xl font-black tracking-tight">
+              Dashboard<span className="text-[#7651E8]">.</span>
+            </h1>
+            <p className="mt-1 text-xs text-neutral-600">
+              Make progress, every day.
+            </p>
+          </div>
+
+          <Link
+            href="/dashboard/tasks/new"
+            aria-label="Tambah tugas"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border-2 border-black bg-[#FFE14D] shadow-[3px_3px_0px_#000] motion-safe:transition-transform motion-safe:active:scale-95"
+          >
+            <Plus size={25} strokeWidth={3} />
+          </Link>
+        </header>
+
+        {/* Task Overview */}
+        <section className="rounded-2xl border-2 border-black bg-[#B9A0FF] p-4 shadow-[3px_3px_0px_#000]">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-black">Task overview</p>
+            <CheckSquare size={22} strokeWidth={2.5} />
+          </div>
+
+          <div className="mt-3 flex items-end justify-between gap-2">
+            <div>
+              <p className="text-5xl font-black tracking-tighter">
+                {String(totalTasks).padStart(2, "0")}
+              </p>
+              <p className="text-xs font-bold">Total tasks</p>
+            </div>
+            <p className="text-3xl font-black">{taskProgress}%</p>
+          </div>
+
+          <div
+            className="mt-4 h-3 overflow-hidden rounded-full border-2 border-black bg-white"
+            role="progressbar"
+            aria-label="Task completion"
+            aria-valuenow={taskProgress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div
+              className="h-full bg-black"
+              style={{ width: `${taskProgress}%` }}
+            />
+          </div>
+
+          <p className="mt-2 text-xs font-bold">
+            {completedTasks} of {totalTasks} tasks completed
+          </p>
+        </section>
+
+        {/* Compact Statistics */}
+        <section className="grid grid-cols-3 gap-2">
+          {[
+            { label: "Completed", value: completedTasks, color: "bg-[#B8F56A]", icon: CheckSquare },
+            { label: "In progress", value: inProgressTasks, color: "bg-[#83D8FF]", icon: Target },
+            { label: "To do", value: todoTasks, color: "bg-[#FFE14D]", icon: CalendarDays },
+          ].map((stat) => {
+            const Icon = stat.icon;
+
+            return (
+              <Link
+                key={stat.label}
+                href="/dashboard/tasks"
+                className={`min-w-0 rounded-xl border-2 border-black p-3 shadow-[2px_2px_0px_#000] motion-safe:transition-transform motion-safe:active:scale-[0.97] ${stat.color}`}
+              >
+                <Icon size={19} strokeWidth={2.5} />
+                <p className="mt-3 text-3xl font-black">
+                  {String(stat.value).padStart(2, "0")}
+                </p>
+                <p className="mt-1 text-xs font-bold">
+                  {stat.label}
+                </p>
+              </Link>
+            );
+          })}
+        </section>
+
+        {/* Priority Tasks */}
+        <section className="rounded-2xl border-2 border-black bg-white p-4 shadow-[3px_3px_0px_#000]">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <h2 className="text-lg font-black">Priority tasks</h2>
+            <Link
+              href="/dashboard/tasks"
+              className="text-xs font-black underline underline-offset-4"
+            >
+              View all
+            </Link>
+          </div>
+
+          <div className="space-y-3">
+            {upcomingTasks.length > 0 ? upcomingTasks.map((task, index) => (
+              <Link
+                key={task.id}
+                href={`/dashboard/tasks/${task.id}/edit`}
+                className="flex items-center gap-3 rounded-xl border-2 border-black p-3 motion-safe:transition-transform motion-safe:active:scale-[0.98]"
+              >
+                <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-black font-black ${
+                  task.priority === "HIGH"
+                    ? "bg-[#FF9B9B]"
+                    : task.priority === "MEDIUM"
+                      ? "bg-[#FFE14D]"
+                      : "bg-[#B8F56A]"
+                }`}>
+                  {String(index + 1).padStart(2, "0")}
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-black">
+                    {task.title}
+                  </p>
+                  <p className="mt-1 text-xs text-neutral-600">
+                    {task.dueDate
+                      ? new Intl.DateTimeFormat("id-ID", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                          timeZone: "UTC",
+                        }).format(task.dueDate)
+                      : "Belum ada deadline"}
+                  </p>
+                </div>
+
+                <span className="text-lg font-black">›</span>
+              </Link>
+            )) : (
+              <div className="rounded-xl border-2 border-dashed border-black p-5 text-center">
+                <p className="text-sm font-black">Belum ada tugas aktif.</p>
+                <Link href="/dashboard/tasks/new" className="mt-2 inline-block text-xs font-bold underline">
+                  + Tambah tugas
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Academic Progress */}
+        <section className="grid grid-cols-2 gap-3">
+          {[
+            {
+              label: "TA Progress",
+              value: taProgress,
+              detail: `${completedMilestones}/${totalMilestones} milestone`,
+              color: "bg-[#FFE14D]",
+              icon: GraduationCap,
+            },
+            {
+              label: "Checklist",
+              value: checklistProgress,
+              detail: `${completedChecklistItems}/${totalChecklistItems} selesai`,
+              color: "bg-[#B8F56A]",
+              icon: FileText,
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <Link
+                key={item.label}
+                href="/dashboard/ta-progress"
+                className={`min-w-0 rounded-2xl border-2 border-black p-3 shadow-[3px_3px_0px_#000] motion-safe:transition-transform motion-safe:active:scale-[0.97] ${item.color}`}
+              >
+                <Icon size={25} strokeWidth={2.5} />
+                <h2 className="mt-3 text-sm font-black">{item.label}</h2>
+                <p className="mt-2 text-4xl font-black">{item.value}%</p>
+
+                <div
+                  className="mt-3 h-2.5 overflow-hidden rounded-full border-2 border-black bg-white"
+                  role="progressbar"
+                  aria-label={item.label}
+                  aria-valuenow={item.value}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
+                  <div
+                    className="h-full bg-black"
+                    style={{ width: `${item.value}%` }}
+                  />
+                </div>
+
+                <p className="mt-2 text-xs font-bold">{item.detail}</p>
+              </Link>
+            );
+          })}
+        </section>
+
+        {/* Next Milestone */}
+        <section className="rounded-xl border-2 border-black bg-white p-4">
+          <p className="text-xs font-black uppercase tracking-widest text-neutral-500">
+            Next milestone
+          </p>
+          <p className="mt-2 break-words text-sm font-black">
+            {nextMilestone
+              ? nextMilestone.title
+              : totalMilestones === 0
+                ? "Belum ada milestone"
+                : "Semua milestone selesai!"}
+          </p>
+        </section>
+
+        {/* Quick Actions */}
+        <section>
+          <h2 className="mb-3 text-lg font-black">Quick actions</h2>
+
+          <div className="grid grid-cols-2 gap-3">
+            {[
+              { label: "New task", href: "/dashboard/tasks/new", icon: Plus, color: "bg-[#FFE14D]" },
+              { label: "Calendar", href: "/dashboard/calendar", icon: CalendarDays, color: "bg-[#83D8FF]" },
+              { label: "Notes", href: "/dashboard/notes", icon: NotebookPen, color: "bg-[#B9A0FF]" },
+              { label: "Documents", href: "/dashboard/documents", icon: FileText, color: "bg-white" },
+            ].map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={`flex min-h-14 items-center gap-2 rounded-xl border-2 border-black p-3 shadow-[2px_2px_0px_#000] motion-safe:transition-transform motion-safe:active:scale-[0.97] ${item.color}`}
+                >
+                  <Icon size={20} strokeWidth={2.5} />
+                  <span className="text-xs font-black">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        <footer className="border-t-2 border-black pt-4 text-center text-xs font-bold text-neutral-500">
+          RD © 2026 · PLAN SMARTER, FINISH STRONGER.
+        </footer>
+      </main>
+
+      {/* Existing Desktop Dashboard */}
+      <main className="hidden min-h-screen p-5 md:block sm:p-8 lg:p-10">
 
           <header className="mb-10 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
             <div>
@@ -272,9 +522,7 @@ const upcomingTasks = tasks
 )}
               </div>
 
-              <p className="mt-5 text-xs text-gray-500">
-                Contoh tampilan — data tugas belum terhubung ke database.
-              </p>
+
             </article>
 
             <article className="border-[3px] border-black bg-[#B9A0FF] p-6 shadow-[5px_5px_0px_#000] sm:p-8">
@@ -423,6 +671,7 @@ const upcomingTasks = tasks
           <footer className="mt-10 border-t-2 border-black pt-5 text-xs font-bold text-gray-500">
             RD © 2026 · PLAN SMARTER, FINISH STRONGER.
           </footer>
-    </main>
+      </main>
+    </>
   );
 }
